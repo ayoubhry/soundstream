@@ -8,156 +8,156 @@
     <meta property="og:title" content="Soundstream" />
     <meta property="og:description" content="Lecteur de musique de bureau pour Windows, sans publicités." />
     <meta property="og:image" content="icon.png" />
+    <meta name="theme-color" content="#0a0a0b" />
     <link rel="icon" href="icon.png" />
     <style>
       :root {
-        --accent: #ff4d6d;
-        --accent-2: #a855f7;
-        --bg: #150c20;
-        --card: rgba(34, 19, 49, 0.85);
-        --border: rgba(255, 255, 255, 0.12);
-        --fg: #f8f5fc;
-        --muted: rgba(235, 224, 248, 0.72);
+        --bg: #0a0a0b;
+        --surface: #141416;
+        --line: #26262a;
+        --fg: #f5f5f6;
+        --muted: #a0a0a8;
+        color-scheme: dark;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html { scroll-behavior: smooth; }
-      body {
-        min-height: 100vh;
-        background:
-          radial-gradient(circle at 18% 8%, rgba(255, 77, 109, 0.22), transparent 45%),
-          radial-gradient(circle at 82% 60%, rgba(168, 85, 247, 0.2), transparent 48%),
-          var(--bg);
-        background-attachment: fixed;
-        color: var(--fg);
-        font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
-        line-height: 1.55;
-      }
+      body { background: var(--bg); color: var(--fg); font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
       a { color: inherit; }
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
+      h1, h2, h3 { font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
 
-      nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
-      .brand img { width: 34px; height: 34px; border-radius: 10px; }
-      nav .links a { margin-left: 22px; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600; }
-      nav .links a:hover { color: var(--fg); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; border: 1px solid transparent; transition: background-color 0.15s ease; }
+      .btn-primary { background: var(--fg); color: #0a0a0b; }
+      .btn-primary:hover { background: #fff; }
+      .btn-secondary { border-color: #3a3a40; color: var(--fg); }
+      .btn-secondary:hover { border-color: var(--muted); }
+      .btn-small { padding: 8px 16px; font-size: 14px; }
 
-      .hero { text-align: center; padding: 64px 0 40px; }
-      .hero img.logo { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 18px 44px rgba(255, 77, 109, 0.4); }
-      .hero h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 800; letter-spacing: -0.03em; margin: 22px 0 12px; }
-      .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .hero p { max-width: 620px; margin: 0 auto 30px; color: var(--muted); font-size: 17px; }
+      /* Accueil avec mur de pochettes incliné */
+      .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+      .wall { position: absolute; inset: -45% -35% -20%; z-index: -2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; transform: perspective(1500px) rotateX(26deg) rotate(-12deg); transform-origin: 50% 40%; filter: blur(1.5px); pointer-events: none; user-select: none; }
+      .wall img { display: block; width: 100%; height: auto; border-radius: 14px; }
+      .veil { position: absolute; inset: 0; z-index: -1; background:
+        radial-gradient(ellipse at 50% 50%, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.66) 55%, rgba(10,10,11,0.4) 100%),
+        linear-gradient(to bottom, rgba(10,10,11,0.85) 0%, rgba(10,10,11,0) 24%, rgba(10,10,11,0) 62%, var(--bg) 100%); }
+      nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; text-decoration: none; letter-spacing: -0.01em; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      nav .links { display: flex; align-items: center; gap: 26px; }
+      nav .links a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 15px; }
+      nav .links a:not(.btn):hover { color: var(--fg); }
+      nav .links a.icon-link { display: inline-flex; }
+      .hero-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 0 96px; }
+      .hero h1 { max-width: 14em; font-size: clamp(40px, 6.4vw, 68px); line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; margin-bottom: 20px; }
+      .hero p.lead { max-width: 32em; color: #cfcfd4; font-size: 19px; margin-bottom: 34px; }
+      .hint { margin-top: 16px; font-size: 14px; color: var(--muted); }
 
-      .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-      .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-        padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 700;
-        text-decoration: none; cursor: pointer; border: none;
-        transition: transform 0.14s ease, filter 0.14s ease;
-      }
-      .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-      .btn-primary { background: linear-gradient(135deg, var(--accent), #f43f5e); color: #fff; box-shadow: 0 8px 22px rgba(255, 77, 109, 0.38); }
-      .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; }
-      .hint { margin-top: 14px; font-size: 12.5px; color: rgba(235, 224, 248, 0.56); }
+      section { padding: 104px 0 0; }
+      section h2 { text-align: center; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 48px; }
+      .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+      .features h3 { font-size: 17px; font-weight: 650; margin-bottom: 6px; }
+      .features p { color: var(--muted); font-size: 15px; }
 
-      .shot { margin: 50px auto 0; max-width: 960px; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(5, 1, 12, 0.7); }
-      .shot img { display: block; width: 100%; }
+      ol.steps { list-style: none; counter-reset: s; max-width: 640px; margin: 0 auto; }
+      ol.steps li { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 18px 0; border-top: 1px solid var(--line); color: var(--muted); }
+      ol.steps li::before { content: counter(s); font-weight: 700; color: var(--fg); }
+      ol.steps b { color: var(--fg); font-weight: 600; }
+      code { padding: 2px 7px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13.5px; }
 
-      section { padding: 70px 0 10px; }
-      section h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; text-align: center; margin-bottom: 34px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-      .card { padding: 22px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
-      .card .ico { font-size: 26px; margin-bottom: 10px; }
-      .card h3 { font-size: 16px; margin-bottom: 6px; }
-      .card p { font-size: 14px; color: var(--muted); }
+      footer { margin-top: 112px; border-top: 1px solid var(--line); padding: 32px 0 48px; text-align: center; font-size: 14px; color: var(--muted); }
+      footer p { max-width: 40em; margin: 0 auto 8px; }
+      footer a { color: var(--fg); text-underline-offset: 3px; }
 
-      ol.steps { max-width: 640px; margin: 0 auto; counter-reset: s; list-style: none; }
-      ol.steps li { counter-increment: s; position: relative; padding: 16px 18px 16px 62px; margin-bottom: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
-      ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-      ol.steps b { color: var(--fg); }
-      code { padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: #f9a8d4; font-size: 13px; }
-
-      footer { margin-top: 80px; padding: 30px 0 40px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; color: rgba(235, 224, 248, 0.5); }
-
-      /* Mode "lien partagé" (titre / playlist) */
+      /* Mode « lien partagé » */
       .share { min-height: 100vh; display: none; place-items: center; padding: 24px; }
       body.is-share .share { display: grid; }
       body.is-share .landing { display: none; }
-      .share-card { width: 100%; max-width: 520px; padding: 32px 28px; border-radius: 22px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(5, 1, 12, 0.65); text-align: center; }
-      .share-card img { width: 64px; height: 64px; border-radius: 18px; margin-bottom: 16px; }
-      .pill { display: inline-block; padding: 4px 12px; margin-bottom: 14px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 77, 109, 0.16); border: 1px solid rgba(255, 77, 109, 0.35); color: #fda4af; }
-      .share-card h1 { font-size: 24px; margin-bottom: 8px; }
-      .share-card p { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
-      .share-card .actions { flex-direction: column; }
-      .share-card .btn { width: 100%; }
-      code.deep-link { display: inline-block; margin-top: 14px; word-break: break-all; }
+      .share-card { width: 100%; max-width: 480px; padding: 36px 32px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+      .share-card img { width: 56px; height: 56px; border-radius: 12px; margin-bottom: 20px; }
+      .pill { display: block; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+      .share-card h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px; overflow-wrap: anywhere; }
+      .share-card p { color: var(--muted); margin-bottom: 26px; }
+      .share-card .actions { display: flex; flex-direction: column; gap: 12px; }
+      .share-card .hint { margin-top: 18px; }
+      code.deep-link { display: block; margin-top: 10px; word-break: break-all; }
+
+      @media (max-width: 880px) {
+        .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .wall { width: 150%; }
+      }
+      @media (max-width: 560px) {
+        .wall { grid-template-columns: repeat(2, 1fr); }
+        .wrap { padding: 0 20px; }
+        .features { grid-template-columns: 1fr; }
+        .hero p.lead { font-size: 17px; }
+        section { padding-top: 72px; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
     </style>
   </head>
   <body>
-    <!-- ============ PAGE D'ACCUEIL DU PROJET ============ -->
+    <!-- ============ PAGE D'ACCUEIL ============ -->
     <div class="landing">
-      <div class="wrap">
-        <nav>
-          <a class="brand" href="#"><img src="icon.png" alt="" />Soundstream</a>
-          <div class="links">
-            <a href="#fonctionnalites">Fonctionnalités</a>
-            <a href="#installation">Installation</a>
-            <a class="js-repo" href="#">GitHub</a>
-          </div>
-        </nav>
+      <header class="hero">
+        <div class="wall" aria-hidden="true"><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /><img src="screenshot.webp" width="1600" height="898" alt="" decoding="async" /></div>
+        <div class="veil" aria-hidden="true"></div>
+        <div class="wrap" style="width:100%">
+          <nav aria-label="Navigation principale">
+            <a class="brand" href="#"><img src="icon.png" alt="" />Soundstream</a>
+            <div class="links">
+              <a href="https://ayoubhry.github.io/portfolio/" rel="noopener">Portfolio</a>
+              <a class="icon-link js-repo" href="#" rel="noopener" aria-label="Code source sur GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+            </div>
+          </nav>
+        </div>
+        <div class="wrap hero-body">
+          <h1>Votre musique, sans publicité.</h1>
+          <p class="lead">Un lecteur de bureau pour Windows avec paroles synchronisées, import de vos playlists Spotify et mini-lecteur flottant.</p>
+          <a class="btn btn-primary js-download" href="#">Télécharger pour Windows</a>
+          <div class="hint">Gratuit, portable, pour Windows 10 et 11 en 64 bits.</div>
+        </div>
+      </header>
 
-        <header class="hero">
-          <img class="logo" src="icon.png" alt="Logo Soundstream" />
-          <h1>Votre musique, <span>sans interruption</span>.</h1>
-          <p>
-            Soundstream est un lecteur de musique de bureau pour Windows : sans publicités,
-            avec paroles synchronisées, import de vos playlists Spotify, profils d'écoute
-            et un mini-lecteur flottant toujours à portée de main.
-          </p>
-          <div class="actions">
-            <a class="btn btn-primary js-download" href="#">⬇ Télécharger pour Windows</a>
-            <a class="btn btn-secondary js-repo" href="#">Voir le code source</a>
-          </div>
-          <div class="hint">Windows 10 / 11 · 64 bits · Version portable, aucune installation requise</div>
-          <div class="shot"><img src="screenshot.png" alt="Capture d'écran de Soundstream" onerror="this.parentElement.remove()" /></div>
-        </header>
+      <main class="wrap">
 
         <section id="fonctionnalites">
           <h2>Fonctionnalités</h2>
-          <div class="grid">
-            <div class="card"><div class="ico">🚫</div><h3>Sans publicités</h3><p>Bloqueur intégré pour une écoute continue, sans coupures.</p></div>
-            <div class="card"><div class="ico">🎤</div><h3>Paroles synchronisées</h3><p>Les paroles défilent en rythme, ligne par ligne ou mot par mot.</p></div>
-            <div class="card"><div class="ico">🟢</div><h3>Import Spotify</h3><p>Connectez votre compte et retrouvez vos playlists en un clic.</p></div>
-            <div class="card"><div class="ico">🪟</div><h3>Mini-lecteur flottant</h3><p>Un petit lecteur toujours au premier plan, plus les contrôles dans la barre des tâches.</p></div>
-            <div class="card"><div class="ico">👥</div><h3>Profils d'écoute</h3><p>Plusieurs profils isolés sur le même PC, chacun avec ses playlists.</p></div>
-            <div class="card"><div class="ico">🎚️</div><h3>Égaliseur & visualiseur</h3><p>Ajustez le son et profitez de visualisations animées.</p></div>
-            <div class="card"><div class="ico">🔗</div><h3>Partage de liens</h3><p>Partagez un titre ou une playlist : le lien s'ouvre directement dans l'app.</p></div>
-            <div class="card"><div class="ico">🧩</div><h3>Plugins</h3><p>Discord Rich Presence, Last.fm, téléchargement, raccourcis et bien plus.</p></div>
+          <div class="features">
+            <div><h3>Sans publicités</h3><p>Un bloqueur intégré pour une écoute continue.</p></div>
+            <div><h3>Paroles synchronisées</h3><p>Ligne par ligne ou mot par mot, en rythme.</p></div>
+            <div><h3>Import Spotify</h3><p>Retrouvez vos playlists en connectant votre compte.</p></div>
+            <div><h3>Mini-lecteur flottant</h3><p>Toujours au premier plan, avec des contrôles dans la barre des tâches.</p></div>
+            <div><h3>Profils d'écoute</h3><p>Plusieurs profils isolés sur le même PC.</p></div>
+            <div><h3>Égaliseur et visualiseur</h3><p>Réglez le son et passez en plein écran.</p></div>
+            <div><h3>Partage de liens</h3><p>Un lien partagé s'ouvre directement dans l'application.</p></div>
+            <div><h3>Plugins</h3><p>Discord, Last.fm, téléchargement, SponsorBlock et plus.</p></div>
           </div>
         </section>
 
         <section id="installation">
           <h2>Installation</h2>
           <ol class="steps">
-            <li><b>Téléchargez</b> <code>Soundstream.exe</code> depuis la <a class="js-download" href="#">dernière release</a>.</li>
-            <li><b>Lancez-le</b> par un double-clic — c'est une version portable, rien à installer.</li>
-            <li>Si Windows SmartScreen s'affiche, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> (l'application n'est pas signée numériquement).</li>
-            <li><b>Créez votre profil</b> et commencez à écouter !</li>
+            <li><span><b>Téléchargez</b> <code>Soundstream.exe</code> depuis la <a class="js-download" href="#">dernière release</a>.</span></li>
+            <li><span><b>Lancez-le</b> par un double-clic. C'est une version portable, rien à installer.</span></li>
+            <li><span>Si Windows SmartScreen s'affiche, cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. L'application n'est pas signée numériquement.</span></li>
+            <li><span><b>Créez votre profil</b> et lancez votre première écoute.</span></li>
           </ol>
         </section>
+      </main>
 
-        <footer>
-          Soundstream — logiciel libre sous licence MIT, basé sur le projet open source
-          <a href="https://github.com/pear-devs/pear-desktop" rel="noopener">Pear Desktop</a>.<br />
-          Projet indépendant, non affilié à Google, YouTube ou Spotify.
-        </footer>
-      </div>
+      <footer>
+        <div class="wrap">
+          <p>Logiciel libre sous licence MIT, basé sur le projet open source <a href="https://github.com/pear-devs/pear-desktop" rel="noopener">Pear Desktop</a>.</p>
+          <p>Projet indépendant, non affilié à Google, YouTube ou Spotify.</p>
+        </div>
+      </footer>
     </div>
 
     <!-- ============ PAGE DE LIEN PARTAGÉ ============ -->
     <div class="share">
       <main class="share-card">
         <img src="icon.png" alt="" />
-        <br />
         <span class="pill" id="badge-text">Partage Soundstream</span>
         <h1 id="main-title">Soundstream</h1>
         <p id="main-subtitle">Ouvrez ce contenu directement dans Soundstream.</p>
@@ -172,19 +172,17 @@
 
     <script>
       (function () {
-        // ⚠️ Remplacez par "votre-pseudo/Soundstream" si le site n'est pas hébergé sur *.github.io
-        var FALLBACK_REPO = 'ayoub/Soundstream';
 
+        // Remplacez par "votre-pseudo/Soundstream" si le site n'est pas hébergé sur *.github.io
+        var FALLBACK_REPO = 'ayoubhry/soundstream';
         var params = new URLSearchParams(window.location.search);
-
-        // Déduit automatiquement le dépôt quand la page est servie depuis <pseudo>.github.io/<depot>/
         var repo = params.get('repo') || FALLBACK_REPO;
         var hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
         var pathSeg = window.location.pathname.split('/').filter(Boolean)[0];
         if (hostMatch && pathSeg) repo = hostMatch[1] + '/' + pathSeg;
 
         var repoUrl = 'https://github.com/' + repo;
-        var dlUrl = repoUrl + '/releases/latest/download/Soundstream.exe';
+        var dlUrl = repoUrl + '/releases';
         document.querySelectorAll('.js-repo').forEach(function (a) { a.href = repoUrl; });
         document.querySelectorAll('.js-download').forEach(function (a) { a.href = dlUrl; });
 
