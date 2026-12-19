@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Soundstream — Lecteur de musique pour Windows</title>
+    <meta name="description" content="Soundstream : lecteur de musique de bureau pour Windows, sans publicités, avec paroles synchronisées, import Spotify, profils et mini-lecteur flottant." />
+    <meta property="og:title" content="Soundstream" />
+    <meta property="og:description" content="Lecteur de musique de bureau pour Windows, sans publicités." />
+    <meta property="og:image" content="icon.png" />
+    <link rel="icon" href="icon.png" />
+    <style>
+      :root {
+        --accent: #ff4d6d;
+        --accent-2: #a855f7;
+        --bg: #150c20;
+        --card: rgba(34, 19, 49, 0.85);
+        --border: rgba(255, 255, 255, 0.12);
+        --fg: #f8f5fc;
+        --muted: rgba(235, 224, 248, 0.72);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(255, 77, 109, 0.22), transparent 45%),
+          radial-gradient(circle at 82% 60%, rgba(168, 85, 247, 0.2), transparent 48%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--fg);
+        font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+      }
+      a { color: inherit; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+      nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
+      .brand img { width: 34px; height: 34px; border-radius: 10px; }
+      nav .links a { margin-left: 22px; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600; }
+      nav .links a:hover { color: var(--fg); }
+
+      .hero { text-align: center; padding: 64px 0 40px; }
+      .hero img.logo { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 18px 44px rgba(255, 77, 109, 0.4); }
+      .hero h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 800; letter-spacing: -0.03em; margin: 22px 0 12px; }
+      .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .hero p { max-width: 620px; margin: 0 auto 30px; color: var(--muted); font-size: 17px; }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 700;
+        text-decoration: none; cursor: pointer; border: none;
+        transition: transform 0.14s ease, filter 0.14s ease;
+      }
+      .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+      .btn-primary { background: linear-gradient(135deg, var(--accent), #f43f5e); color: #fff; box-shadow: 0 8px 22px rgba(255, 77, 109, 0.38); }
+      .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; }
+      .hint { margin-top: 14px; font-size: 12.5px; color: rgba(235, 224, 248, 0.56); }
+
+      .shot { margin: 50px auto 0; max-width: 960px; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(5, 1, 12, 0.7); }
+      .shot img { display: block; width: 100%; }
+
+      section { padding: 70px 0 10px; }
+      section h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; text-align: center; margin-bottom: 34px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+      .card { padding: 22px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
+      .card .ico { font-size: 26px; margin-bottom: 10px; }
+      .card h3 { font-size: 16px; margin-bottom: 6px; }
+      .card p { font-size: 14px; color: var(--muted); }
+
+      ol.steps { max-width: 640px; margin: 0 auto; counter-reset: s; list-style: none; }
+      ol.steps li { counter-increment: s; position: relative; padding: 16px 18px 16px 62px; margin-bottom: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+      ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+      ol.steps b { color: var(--fg); }
+      code { padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.35); color: #f9a8d4; font-size: 13px; }
+
+      footer { margin-top: 80px; padding: 30px 0 40px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; color: rgba(235, 224, 248, 0.5); }
+
+      /* Mode "lien partagé" (titre / playlist) */
+      .share { min-height: 100vh; display: none; place-items: center; padding: 24px; }
+      body.is-share .share { display: grid; }
+      body.is-share .landing { display: none; }
+      .share-card { width: 100%; max-width: 520px; padding: 32px 28px; border-radius: 22px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(5, 1, 12, 0.65); text-align: center; }
+      .share-card img { width: 64px; height: 64px; border-radius: 18px; margin-bottom: 16px; }
+      .pill { display: inline-block; padding: 4px 12px; margin-bottom: 14px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; background: rgba(255, 77, 109, 0.16); border: 1px solid rgba(255, 77, 109, 0.35); color: #fda4af; }
+      .share-card h1 { font-size: 24px; margin-bottom: 8px; }
+      .share-card p { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+      .share-card .actions { flex-direction: column; }
+      .share-card .btn { width: 100%; }
+      code.deep-link { display: inline-block; margin-top: 14px; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <!-- ============ PAGE D'ACCUEIL DU PROJET ============ -->
+    <div class="landing">
+      <div class="wrap">
+        <nav>
+          <a class="brand" href="#"><img src="icon.png" alt="" />Soundstream</a>
+          <div class="links">
+            <a href="#fonctionnalites">Fonctionnalités</a>
+            <a href="#installation">Installation</a>
+            <a class="js-repo" href="#">GitHub</a>
+          </div>
+        </nav>
+
+        <header class="hero">
+          <img class="logo" src="icon.png" alt="Logo Soundstream" />
+          <h1>Votre musique, <span>sans interruption</span>.</h1>
+          <p>
+            Soundstream est un lecteur de musique de bureau pour Windows : sans publicités,
+            avec paroles synchronisées, import de vos playlists Spotify, profils d'écoute
+            et un mini-lecteur flottant toujours à portée de main.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary js-download" href="#">⬇ Télécharger pour Windows</a>
+            <a class="btn btn-secondary js-repo" href="#">Voir le code source</a>
+          </div>
+          <div class="hint">Windows 10 / 11 · 64 bits · Version portable, aucune installation requise</div>
+          <div class="shot"><img src="screenshot.png" alt="Capture d'écran de Soundstream" onerror="this.parentElement.remove()" /></div>
+        </header>
+
+        <section id="fonctionnalites">
+          <h2>Fonctionnalités</h2>
+          <div class="grid">
+            <div class="card"><div class="ico">🚫</div><h3>Sans publicités</h3><p>Bloqueur intégré pour une écoute continue, sans coupures.</p></div>
+            <div class="card"><div class="ico">🎤</div><h3>Paroles synchronisées</h3><p>Les paroles défilent en rythme, ligne par ligne ou mot par mot.</p></div>
+            <div class="card"><div class="ico">🟢</div><h3>Import Spotify</h3><p>Connectez votre compte et retrouvez vos playlists en un clic.</p></div>
+            <div class="card"><div class="ico">🪟</div><h3>Mini-lecteur flottant</h3><p>Un petit lecteur toujours au premier plan, plus les contrôles dans la barre des tâches.</p></div>
+            <div class="card"><div class="ico">👥</div><h3>Profils d'écoute</h3><p>Plusieurs profils isolés sur le même PC, chacun avec ses playlists.</p></div>
+            <div class="card"><div class="ico">🎚️</div><h3>Égaliseur & visualiseur</h3><p>Ajustez le son et profitez de visualisations animées.</p></div>
+            <div class="card"><div class="ico">🔗</div><h3>Partage de liens</h3><p>Partagez un titre ou une playlist : le lien s'ouvre directement dans l'app.</p></div>
+            <div class="card"><div class="ico">🧩</div><h3>Plugins</h3><p>Discord Rich Presence, Last.fm, téléchargement, raccourcis et bien plus.</p></div>
+          </div>
+        </section>
+
+        <section id="installation">
+          <h2>Installation</h2>
+          <ol class="steps">
+            <li><b>Téléchargez</b> <code>Soundstream.exe</code> depuis la <a class="js-download" href="#">dernière release</a>.</li>
+            <li><b>Lancez-le</b> par un double-clic — c'est une version portable, rien à installer.</li>
+            <li>Si Windows SmartScreen s'affiche, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b> (l'application n'est pas signée numériquement).</li>
+            <li><b>Créez votre profil</b> et commencez à écouter !</li>
+          </ol>
+        </section>
+
+        <footer>
+          Soundstream — logiciel libre sous licence MIT, basé sur le projet open source
+          <a href="https://github.com/pear-devs/pear-desktop" rel="noopener">Pear Desktop</a>.<br />
+          Projet indépendant, non affilié à Google, YouTube ou Spotify.
+        </footer>
+      </div>
+    </div>
+
+    <!-- ============ PAGE DE LIEN PARTAGÉ ============ -->
+    <div class="share">
+      <main class="share-card">
+        <img src="icon.png" alt="" />
+        <br />
+        <span class="pill" id="badge-text">Partage Soundstream</span>
+        <h1 id="main-title">Soundstream</h1>
+        <p id="main-subtitle">Ouvrez ce contenu directement dans Soundstream.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="soundstream://open" id="open-app-btn">Ouvrir dans Soundstream</a>
+          <a class="btn btn-secondary js-download" href="#">Télécharger Soundstream (Windows)</a>
+        </div>
+        <div class="hint">Ouverture automatique de l'application…</div>
+        <code class="deep-link" id="uri-preview">soundstream://open</code>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        // ⚠️ Remplacez par "votre-pseudo/Soundstream" si le site n'est pas hébergé sur *.github.io
+        var FALLBACK_REPO = 'ayoub/Soundstream';
+
+        var params = new URLSearchParams(window.location.search);
+
+        // Déduit automatiquement le dépôt quand la page est servie depuis <pseudo>.github.io/<depot>/
+        var repo = params.get('repo') || FALLBACK_REPO;
+        var hostMatch = window.location.hostname.match(/^([^.]+)\.github\.io$/i);
+        var pathSeg = window.location.pathname.split('/').filter(Boolean)[0];
+        if (hostMatch && pathSeg) repo = hostMatch[1] + '/' + pathSeg;
+
+        var repoUrl = 'https://github.com/' + repo;
+        var dlUrl = repoUrl + '/releases/latest/download/Soundstream.exe';
+        document.querySelectorAll('.js-repo').forEach(function (a) { a.href = repoUrl; });
+        document.querySelectorAll('.js-download').forEach(function (a) { a.href = dlUrl; });
+
+        // Liens partagés depuis l'app : ?type=track|playlist&id=...&title=...&artist=...
+        var type = params.get('type') || (params.get('track') ? 'track' : params.get('playlist') ? 'playlist' : '');
+        var id = params.get('id') || params.get('track') || params.get('playlist') || '';
+        if (!((type === 'track' || type === 'playlist') && id)) return;
+
+        document.body.classList.add('is-share');
+        var title = params.get('title') || '';
+        var artist = params.get('artist') || '';
+        var source = params.get('source') || '';
+
+        var proto = new URL('soundstream://' + type + '/' + encodeURIComponent(id));
+        if (title) proto.searchParams.set('title', title);
+        if (artist) proto.searchParams.set('artist', artist);
+        if (source) proto.searchParams.set('source', source);
+        var protocolUrl = proto.toString();
+
+        document.getElementById('open-app-btn').href = protocolUrl;
+        document.getElementById('uri-preview').textContent = protocolUrl;
+
+        var badge = document.getElementById('badge-text');
+        var h1 = document.getElementById('main-title');
+        var sub = document.getElementById('main-subtitle');
+        if (type === 'track') {
+          badge.textContent = 'Titre partagé via Soundstream';
+          h1.textContent = title || 'Morceau partagé';
+          sub.textContent = artist
+            ? 'Par ' + artist + ' — écoutez ce titre sans publicité dans Soundstream.'
+            : 'Ouvrez ce morceau directement dans votre lecteur Soundstream.';
+        } else {
+          badge.textContent = 'Playlist partagée via Soundstream';
+          h1.textContent = title || 'Playlist Soundstream';
+          sub.textContent = 'Ouvrez cette playlist directement dans Soundstream.';
+        }
+        document.title = h1.textContent + ' — Soundstream';
+
+        setTimeout(function () { window.location.href = protocolUrl; }, 350);
+      })();
+    </script>
+  </body>
+</html>
