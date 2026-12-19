@@ -1,0 +1,758 @@
+:root {
+  --mini-accent: #8b5cf6;
+  --mini-bg: #0a0a0f;
+  --mini-fg: #f4f4f6;
+  --mini-muted: rgba(244, 244, 246, 0.62);
+  --mini-border: rgba(255, 255, 255, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mini-bg);
+  color: var(--mini-fg);
+  font-family:
+    'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mini-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--mini-border);
+  background: var(--mini-bg);
+}
+
+/* Blurred album art bleed backdrop */
+.bleed-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.bleed-image {
+  position: absolute;
+  inset: -16px;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.18);
+  filter: blur(26px) saturate(1.25);
+  opacity: 0.68;
+  transition:
+    background-image 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.bleed-empty {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 22% 24%,
+      rgba(139, 92, 246, 0.25),
+      transparent 58%
+    ),
+    radial-gradient(
+      circle at 82% 76%,
+      rgba(236, 72, 153, 0.18),
+      transparent 55%
+    ),
+    #0a0a0f;
+}
+
+.bleed-wash {
+  position: absolute;
+  inset: 0;
+  background-color: var(--mini-accent);
+  opacity: 0.22;
+  transition: background-color 0.35s ease;
+}
+
+.bleed-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 15, 0.62) 0%,
+    rgba(10, 10, 15, 0.78) 100%
+  );
+}
+
+/* Top card section */
+.mini-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 174px;
+  width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Subtle top drag bar */
+.top-drag-strip {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 98px;
+  height: 18px;
+  z-index: 15;
+  -webkit-app-region: drag;
+}
+
+/* Left Accent Drag Pill (YTMD Desktop 2 inspired) */
+.accent-pill-zone {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 14px;
+  padding: 10px 0 10px 4px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.accent-pill-zone.is-pinned {
+  cursor: grab;
+  -webkit-app-region: drag;
+}
+
+.accent-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5px;
+  border-radius: 9999px;
+  background: var(--mini-accent);
+  overflow: hidden;
+  transition:
+    width 180ms cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 300ms ease,
+    box-shadow 200ms ease;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--mini-accent) 45%, transparent);
+}
+
+.accent-pill.is-expanded {
+  width: 11px;
+}
+
+.accent-pill-grip {
+  width: 11px;
+  height: 14px;
+  color: rgba(10, 10, 15, 0.85);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  flex-shrink: 0;
+}
+
+.accent-pill.is-expanded .accent-pill-grip {
+  opacity: 1;
+}
+
+/* Top-right hover chrome */
+.chrome-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(14, 14, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  -webkit-app-region: no-drag;
+}
+
+.mini-shell:hover .chrome-actions,
+.chrome-actions.is-pinned-indicator {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mini-muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 100ms ease;
+  -webkit-app-region: no-drag;
+}
+
+.chrome-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--mini-fg);
+}
+
+.chrome-btn:active {
+  transform: scale(0.93);
+}
+
+.chrome-btn.is-active {
+  color: var(--mini-accent);
+  background: color-mix(in srgb, var(--mini-accent) 18%, transparent);
+}
+
+.chrome-btn.is-close:hover {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fecaca;
+}
+
+.chrome-btn svg {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+/* Main content column */
+.mini-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 12px 10px 8px;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cover-box {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 250ms ease;
+}
+
+.cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.3),
+    rgba(236, 72, 153, 0.22)
+  );
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.track-meta {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.track-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--mini-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--mini-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Seekbar */
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.time-label {
+  width: 38px;
+  flex-shrink: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mini-muted);
+}
+
+.time-label.is-start {
+  text-align: right;
+}
+
+.seek-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: height 120ms ease;
+}
+
+.seek-track::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.seek-track:hover {
+  height: 7px;
+}
+
+.seek-track.is-disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.seek-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 9999px;
+  background: var(--mini-accent);
+  transition:
+    width 100ms linear,
+    background-color 300ms ease;
+}
+
+.seek-hover-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  display: none;
+}
+
+.seek-thumb {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+}
+
+.seek-tip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #09090d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: none;
+}
+
+.seek-track.is-hovering .seek-hover-fill,
+.seek-track.is-hovering .seek-thumb,
+.seek-track.is-hovering .seek-tip {
+  display: block;
+}
+
+/* Transport Pill */
+.controls-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.controls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 14, 22, 0.56);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--mini-fg);
+  cursor: pointer;
+  transition:
+    background-color 110ms ease,
+    color 110ms ease,
+    transform 90ms ease;
+  flex-shrink: 0;
+}
+
+.player-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.player-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.player-btn:disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.player-btn svg {
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+
+.player-btn.is-hero {
+  width: 36px;
+  height: 36px;
+  background: color-mix(
+    in srgb,
+    var(--mini-accent) 28%,
+    rgba(255, 255, 255, 0.08)
+  );
+  color: #ffffff;
+}
+
+.player-btn.is-hero:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--mini-accent) 44%,
+    rgba(255, 255, 255, 0.12)
+  );
+}
+
+.player-btn.is-hero svg {
+  width: 17px;
+  height: 17px;
+}
+
+.player-btn.is-active {
+  color: var(--mini-accent);
+}
+
+.controls-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+/* Expandable Volume Control (YTMD Desktop 2 inspired) */
+.volume-wrap {
+  display: flex;
+  align-items: center;
+  height: 31px;
+  border-radius: 9999px;
+  transition: background-color 120ms ease;
+}
+
+.volume-wrap:hover,
+.volume-wrap.is-dragging {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.volume-slider-box {
+  width: 0;
+  overflow: hidden;
+  padding-right: 0;
+  opacity: 0;
+  transition:
+    width 200ms ease-out,
+    opacity 200ms ease-out,
+    padding-right 200ms ease-out;
+}
+
+.volume-wrap:hover .volume-slider-box,
+.volume-wrap.is-dragging .volume-slider-box {
+  width: 70px;
+  padding-right: 8px;
+  opacity: 1;
+}
+
+.volume-track {
+  position: relative;
+  width: 62px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.volume-rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.volume-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 4px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  background: var(--mini-accent);
+}
+
+.volume-knob {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+}
+
+/* Queue Drawer */
+.queue-drawer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 10, 16, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-app-region: no-drag;
+}
+
+.queue-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+}
+
+.queue-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.queue-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.queue-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+
+.queue-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mini-fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 110ms ease;
+}
+
+.queue-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.queue-item.is-current {
+  background: color-mix(in srgb, var(--mini-accent) 25%, transparent);
+  color: #ffffff;
+}
+
+.queue-thumb-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.queue-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.queue-eq {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 4px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.queue-eq-bar {
+  width: 2.5px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transform-origin: bottom;
+  animation: eq-bounce 0.7s ease-in-out infinite alternate;
+}
+
+.queue-eq-bar:nth-child(2) {
+  animation-duration: 0.55s;
+  animation-delay: 0.12s;
+}
+
+.queue-eq-bar:nth-child(3) {
+  animation-duration: 0.8s;
+  animation-delay: 0.06s;
+}
+
+.queue-eq-bar:nth-child(4) {
+  animation-duration: 0.62s;
+  animation-delay: 0.2s;
+}
+
+.queue-eq.is-paused .queue-eq-bar {
+  animation-play-state: paused;
+  transform: scaleY(0.35);
+}
+
+@keyframes eq-bounce {
+  0% {
+    transform: scaleY(0.28);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.queue-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.queue-title {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-artist {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: var(--mini-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-duration {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mini-muted);
+}
+
+.queue-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mini-muted);
+}
